@@ -261,15 +261,26 @@ function do_tab_complete(cmd::AbstractString)
     # syntax [DATA_COMMAND](complete [STRING] [CURSOR])
     try
         pos = 12
-        arg1,pos = Meta.parse(cmd,pos; greedy=false) # [STRING]
-        arg2,pos = Meta.parse(cmd,pos; greedy=false) # [CURSOR]
-        if isa(arg1,AbstractString) && isa(arg2,Integer)
-            ret,range,shouldcomplete = completions(arg1,arg2)
-            compls = join(unique!(map(x -> "\"$(completion_text(x)[range.stop+2-range.start:end])\"",ret))," ")
-            tm_out("scheme:", "(tuple \"$(arg1[range])\" $(compls))")
+        arg1, pos = Meta.parse(cmd, pos; greedy=false) # [STRING]
+        arg2, pos = Meta.parse(cmd, pos; greedy=false) # [CURSOR]
+        if isa(arg1, AbstractString) && isa(arg2, Integer)
+            # TeXmacs sends the cursor as a byte offset, but for unicode symbols
+            # like ρ (2 bytes in UTF-8) that offset can land in the middle of a
+            # character, which makes completions() hang indefinitely. Snap the
+            # offset to the nearest valid character boundary first.
+            byte_pos = thisind(arg1, min(Int(arg2), ncodeunits(arg1)))
+            ret, range, shouldcomplete = completions(arg1, byte_pos)
+            isempty(ret) && return
+            prefix = arg1[range]
+            # ncodeunits gives the byte length of prefix, so pfx_bytes+1 is
+            # the first byte of the suffix — correct for unicode, unlike the
+            # old range.stop+2-range.start arithmetic which broke on multibyte chars
+            pfx_bytes = ncodeunits(prefix)
+            compls = join(unique!(map(x -> "\"$(completion_text(x)[pfx_bytes+1:end])\"", ret)), " ")
+            tm_out("scheme:", "(tuple \"$(prefix)\" $(compls))")
         end
-    catch e 
-        # ignore errors 
+    catch e
+        # ignore errors silently
     end
 end
 
