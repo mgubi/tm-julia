@@ -11,10 +11,20 @@
 ;;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
+(define (interleave l x)
+  (if (or (null? l) (null? (cdr l))) l
+      (cons (car l) (cons x (interleave (cdr l) x)))))
+
+(define (julia-serialize-sub t)
+  (cond ((string? t) t)
+        ((func? t 'document)
+         (apply string-append (interleave (map julia-serialize-sub (cdr t)) "\n")))
+        ((func? t 'math 1)
+         (plugin-math-input (list 'tuple 'julia (cadr t))))
+        (else (texmacs->code (stree->tree t) "SourceCode"))))
+
 (define (julia-serialize lan t)
-    (with u (pre-serialize lan t)
-      (with s (texmacs->code (stree->tree u) "SourceCode")
-        (string-append s "\n<EOF>\n"))))
+  (string-append (julia-serialize-sub t) "\n<EOF>\n"))
 
 (define (julia-entry)
   (system-url->string
