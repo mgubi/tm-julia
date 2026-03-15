@@ -173,4 +173,4 @@ You can help by:
 - suggesting new features
 - submitting pull requests
 
-Before submitting a pull request, please ensure that the plugin works correctly with your changes.
+*Before submitting a pull request, please ensure that the plugin works correctly with your changes.*
