@@ -342,6 +342,9 @@ while true
     catch e
         err = e
         result = catch_stack()
+
+        # Provide clearer error message for users in TeXmacs
+        tm_err(VERBATIM, "Julia execution error:\n$(e)\n")
     end    
 
     # output
