@@ -24,9 +24,7 @@
 
 (define (julia-launcher)
   (with boot (raw-quote (julia-entry))
-    (if (url-exists-in-path? "julia")
-        (string-append "julia " boot)
-        (string-append "julia " boot))))
+    (string-append "julia " boot)))
 
 (plugin-configure julia
   (:winpath "Julia" "bin")
