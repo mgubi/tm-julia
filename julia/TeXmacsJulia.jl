@@ -33,7 +33,7 @@ import REPL.REPLCompletions: completions, completion_text
 using REPL
 import UUIDs
 import Markdown
-import Base: AbstractDisplay, display, redisplay, catch_stack, show
+import Base: AbstractDisplay, display, redisplay, show
 
 const current_module = Ref{Module}(Main)
 const orig_stdout = Ref{IO}(stdout)
@@ -344,7 +344,7 @@ while true
         end
     catch e
         err = e
-        result = catch_stack()
+        result = current_exceptions()
     end    
 
     # output
@@ -357,7 +357,7 @@ while true
         end
     catch e 
         write(stdout, "Error showing values $(e)");
-        Base.invokelatest(Base.display_error, stderr, catch_stack())
+        Base.invokelatest(Base.display_error, stderr, current_exceptions())
     end
     flush_all() # send all to texmacs
 #    flush_output() # send all to texmacs
