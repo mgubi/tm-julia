@@ -186,6 +186,9 @@ display(d::InlineDisplay, m::MIME"image/png", x) =
 display(d::InlineDisplay, m::MIME"image/jpeg", x) = 
     sendimage("jpg", m, x)
 
+display(d::InlineDisplay, m::MIME"image/svg+xml", x) = 
+    sendimage("svg", m, x)
+
 display(d::InlineDisplay, m::MIME"application/pdf", x) = 
     sendimage("pdf", m, x)
 
@@ -211,10 +214,10 @@ display(d::InlineDisplay, x::Markdown.MD) = display(d, MIME("text/markdown"), x)
 # we try to display data according to these mime types
 # in order
 const tm_mimetypes = [
-    MIME("image/svg"),
+    MIME("image/svg+xml"),
     MIME("application/pdf"),
     MIME("image/png"),
-    MIME("image/jpg"),
+    MIME("image/jpeg"),
     MIME("text/html"), 
     MIME("text/markdown"), 
     MIME("text/latex")]
